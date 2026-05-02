@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Analisis Upah Buruh Indonesia | BPS 2023-2025</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <h1>📊 DASHBOARD ANALISIS UPAH BURUH INDONESIA</h1>
+    <p>Ringkasan Upah Buruh Menurut Berbagai Karakteristik (Sumber: BPS, Periode 2023-2025)</p>
+  </div>
+  <div class="header-right">
+    <div class="periode-box">
+      <span class="icon">📅</span>
+      <span>Periode 2023-2025 | Februari & Agustus</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SIDEBAR FILTER -->
+  <aside class="sidebar">
+    <h2>🔍 FILTER DATA</h2>
+
+    <div class="filter-group">
+      <label>📆 Tahun</label>
+      <select id="tahunSelect"></select>
+    </div>
+
+    <div class="filter-group">
+      <label>📅 Periode</label>
+      <select id="periodeSelect">
+        <option value="Semua">Semua</option>
+        <option value="Februari">Februari</option>
+        <option value="Agustus">Agustus</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>⚥ Jenis Kelamin</label>
+      <select id="genderSelect">
+        <option value="Semua">Semua</option>
+        <option value="Laki-Laki">Laki-Laki</option>
+        <option value="Perempuan">Perempuan</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>🏙️ Provinsi</label>
+      <input type="text" id="provinsiSearch" placeholder="Cari provinsi...">
+      <div id="provinsiList" class="list-box"></div>
+    </div>
+
+    <div class="filter-group">
+      <label>👥 Kelompok Umur</label>
+      <select id="umurSelect"></select>
+    </div>
+
+    <div class="filter-group">
+      <label>🎓 Pendidikan</label>
+      <select id="pendidikanSelect"></select>
+    </div>
+
+    <div class="filter-group">
+      <label>🏭 Lapangan Usaha</label>
+      <input type="text" id="usahaSearch" placeholder="Cari usaha...">
+      <div id="usahaList" class="list-box"></div>
+    </div>
+
+    <button id="resetBtn" class="reset-btn">🔄 Reset Filter</button>
+  </aside>
+
+  <!-- MAIN DASHBOARD -->
+  <main class="dashboard">
+    <div class="dashboard-header">
+      <h2>📈 Visualisasi Data Upah Buruh</h2>
+      <p>Analisis interaktif berdasarkan filter yang dipilih</p>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-container">
+      <div class="kpi-card kpi-nasional">
+        <div class="kpi-icon">🏦</div>
+        <h3>Rata-rata Upah Nasional</h3>
+        <p id="kpi-rata">-</p>
+        <div class="kpi-trend" id="trend-nasional"></div>
+        <div class="watermark">💰 💵 💰</div>
+      </div>
+      <div class="kpi-card kpi-tertinggi">
+        <div class="kpi-icon">🚀💰</div>
+        <h3>Upah Tertinggi</h3>
+        <p id="kpi-tinggi">-</p>
+        <p id="kpi-tinggi-ket" class="kpi-keterangan"></p>
+        <div class="kpi-trend" id="trend-tertinggi"></div>
+        <div class="watermark">💰 🚀 💰</div>
+      </div>
+      <div class="kpi-card kpi-terendah">
+        <div class="kpi-icon">📉💰</div>
+        <h3>Upah Terendah</h3>
+        <p id="kpi-rendah">-</p>
+        <p id="kpi-rendah-ket" class="kpi-keterangan"></p>
+        <div class="kpi-trend" id="trend-terendah"></div>
+        <div class="watermark">💰 📉 💰</div>
+      </div>
+      <div class="kpi-card kpi-laki">
+        <div class="kpi-icon">👨</div>
+        <h3>Upah Laki-Laki Tertinggi</h3>
+        <p id="kpi-laki">-</p>
+        <p id="kpi-laki-ket" class="kpi-keterangan"></p>  
+        <div class="kpi-trend" id="trend-laki"></div>
+        <div class="watermark">💰 👨 💰</div>
+      </div>
+      <div class="kpi-card kpi-perempuan">
+        <div class="kpi-icon">👩</div>
+        <h3>Upah Perempuan Tertinggi</h3>
+        <p id="kpi-perempuan">-</p>
+        <p id="kpi-perempuan-ket" class="kpi-keterangan"></p>
+        <div class="kpi-trend" id="trend-perempuan"></div>
+        <div class="watermark">💰 👩 💰</div>
+      </div>
+    </div>
+
+    <!-- CHART GRID: 2 chart di atas -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>🏙️ Rata-rata Upah Provinsi (Top 15)</h3>
+        <canvas id="chartProvinsi"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>🎓 Rata-rata Upah Pendidikan</h3>
+        <canvas id="chartPendidikan"></canvas>
+      </div>
+    </div>
+
+    <!-- LINE CHART - TREN UPAH NASIONAL (di tengah) -->
+    <div class="chart-card full-width">
+      <h3>📈 Perkembangan Rata-rata Upah Nasional (Tren 2023-2025)</h3>
+      <canvas id="chartTren"></canvas>
+    </div>
+
+    <!-- CHART GRID BAWAH -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>👥 Rata-rata Upah Kelompok Umur</h3>
+        <canvas id="chartUmur"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>⚥ Distribusi Upah Gender</h3>
+        <canvas id="chartGender"></canvas>
+      </div>
+    </div>
+
+    <!-- Top 10 Usaha -->
+    <div class="chart-card full-width">
+      <h3>🏭 Top 10 Upah Lapangan Usaha</h3>
+      <canvas id="chartUsaha"></canvas>
+    </div>
+
+    <!-- DETAIL DATA LENGKAP -->
+    <div class="info-stats">
+      <h3>📋 Detail Data Lengkap</h3>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-item"><span>Periode aktif:</span> <strong id="stat-periode">-</strong></div>
+        <div class="stat-item"><span>Total data setelah filter:</span> <strong id="stat-jumlah">-</strong></div>
+        <div class="stat-item"><span>Cakupan provinsi:</span> <strong id="stat-provinsi">-</strong></div>
+        <div class="stat-item"><span>Cakupan lapangan usaha:</span> <strong id="stat-usaha">-</strong></div>
+        <div class="stat-item"><span>Rentang upah:</span> <strong id="stat-rentang">-</strong></div>
+        <div class="stat-item"><span>Data terbaru:</span> <strong id="stat-terbaru">Agustus 2025</strong></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
